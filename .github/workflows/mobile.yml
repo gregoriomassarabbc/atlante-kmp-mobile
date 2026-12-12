@@ -20,7 +20,8 @@ jobs:
           java-version: '21'
           cache: gradle
       - name: Verify Android SDK
-        run: sdkmanager 'platforms;android-37.1' 'build-tools;37.0.0'
+        run: |
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'platforms;android-37.1' 'build-tools;37.0.0'
       - name: Build, lint and host tests
         run: |
           ./gradlew :androidApp:assembleDebug :androidApp:lintDebug \

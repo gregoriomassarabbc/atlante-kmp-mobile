@@ -223,7 +223,9 @@ and [ARM macOS 26](https://github.com/actions/runner-images/blob/main/images/mac
 inventories. Images change; CI fails explicitly if the selected simulator is
 missing instead of silently substituting a different runtime.
 
-The Android job ensures the approved SDK packages and runs:
+The Android job invokes `"$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"`
+(the hosted image does not add it to `PATH`), ensures the approved SDK packages
+and runs:
 
 ```sh
 ./gradlew :androidApp:assembleDebug :androidApp:lintDebug \
