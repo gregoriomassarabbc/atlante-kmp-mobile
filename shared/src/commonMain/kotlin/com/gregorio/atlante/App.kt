@@ -1,49 +1,52 @@
 package com.gregorio.atlante
 
-import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.foundation.Image
-import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.safeContentPadding
-import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
-import androidx.compose.runtime.*
-import androidx.compose.ui.Alignment
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.tooling.preview.Preview
-import org.jetbrains.compose.resources.painterResource
+import androidx.compose.material3.lightColorScheme
+import androidx.compose.runtime.Composable
+import androidx.navigation.compose.NavHost
+import androidx.navigation.compose.composable
+import androidx.navigation.compose.rememberNavController
+import com.gregorio.atlante.core.domain.AppEvent
+import com.gregorio.atlante.core.domain.AppLogger
+import kotlinx.serialization.Serializable
+import org.koin.compose.koinInject
 
-import atlante.shared.generated.resources.Res
-import atlante.shared.generated.resources.compose_multiplatform
+@Serializable
+internal data object ScaffoldingRoute
+
+@Serializable
+internal data object NavigationCheckRoute
 
 @Composable
-@Preview
 fun App() {
-    MaterialTheme {
-        var showContent by remember { mutableStateOf(false) }
-        Column(
-            modifier = Modifier
-                .background(MaterialTheme.colorScheme.primaryContainer)
-                .safeContentPadding()
-                .fillMaxSize(),
-            horizontalAlignment = Alignment.CenterHorizontally,
-        ) {
-            Button(onClick = { showContent = !showContent }) {
-                Text("Click me!")
+    TemporaryShellTheme {
+        val navController = rememberNavController()
+        val logger = koinInject<AppLogger>()
+        NavHost(navController, startDestination = ScaffoldingRoute) {
+            composable<ScaffoldingRoute> {
+                ScaffoldingRoot(
+                    onOpenNavigationCheck = {
+                        navController.navigate(NavigationCheckRoute) {
+                            launchSingleTop = true
+                        }
+                        logger.log(AppEvent.NAVIGATION_OPENED)
+                    }
+                )
             }
-            AnimatedVisibility(showContent) {
-                val greeting = remember { Greeting().greet() }
-                Column(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                ) {
-                    Image(painterResource(Res.drawable.compose_multiplatform), null)
-                    Text("Compose: $greeting")
-                }
+            composable<NavigationCheckRoute> {
+                NavigationCheckRoot(
+                    onBack = {
+                        if (navController.popBackStack()) {
+                            logger.log(AppEvent.NAVIGATION_RETURNED)
+                        }
+                    }
+                )
             }
         }
     }
+}
+
+@Composable
+internal fun TemporaryShellTheme(content: @Composable () -> Unit) {
+    MaterialTheme(colorScheme = lightColorScheme(), content = content)
 }

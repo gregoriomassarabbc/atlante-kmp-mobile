@@ -1,0 +1,6 @@
+<resources>
+    <string name="scaffolding_title">Atlante scaffolding</string>
+    <string name="open_navigation_check">Open navigation check</string>
+    <string name="navigation_check">Navigation check</string>
+    <string name="back">Back</string>
+</resources>

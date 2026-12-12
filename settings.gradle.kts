@@ -1,6 +1,7 @@
 rootProject.name = "Atlante"
 
 pluginManagement {
+    includeBuild("build-logic")
     repositories {
         google {
             mavenContent {
@@ -29,3 +30,9 @@ dependencyResolutionManagement {
 
 include(":androidApp")
 include(":shared")
+include(":core:domain", ":core:data", ":core:presentation")
+listOf("access", "workspace", "boards", "cards", "labels", "transfers").forEach { feature ->
+    listOf("domain", "data", "presentation").forEach { layer ->
+        include(":feature:$feature:$layer")
+    }
+}

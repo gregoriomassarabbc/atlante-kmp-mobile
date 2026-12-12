@@ -4,7 +4,7 @@ Atlante is an Android and iOS app for organizing work with Kanban boards, cards,
 
 These are the mobile project decisions. Load the relevant repository-local skills listed below; when a skill example conflicts with this file, follow this file and call out the override. Figma is the source of truth for UI design; the backend's generated OpenAPI contract is the source of truth for wire behavior. A design or skill example does not authorize an undocumented endpoint or business rule.
 
-The [backend instructions](https://github.com/gregoriomassarabbc/atlante/blob/main/.github/copilot-instructions.md) describe the server's target decisions. Both repositories are currently starters: server features and the OpenAPI snapshot are not yet implemented. Do not treat target decisions as installed functionality.
+The [backend instructions](https://github.com/gregoriomassarabbc/atlante/blob/main/.github/copilot-instructions.md) describe the server's target decisions. The backend remains a starter: server features and the OpenAPI snapshot are not yet implemented. The mobile foundation exists, but product features and the API client do not. Do not treat target decisions as installed functionality.
 
 ## Tech Stack
 
@@ -15,14 +15,15 @@ The [backend instructions](https://github.com/gregoriomassarabbc/atlante/blob/ma
 | UI | Compose Multiplatform 1.13.0, Material 3, shared Compose resources and JetBrains lifecycle artifacts | Current; Figma determines the appearance |
 | Android | Min SDK 26, compile SDK 37.1, target SDK 37; JVM bytecode target 11 | Current configuration, not a confirmed long-term support policy |
 | iOS | `iosArm64` and `iosSimulatorArm64`; Xcode host, iOS deployment target 18.2 | Current configuration, not a confirmed long-term support policy |
-| Async and presentation | Coroutines/Flow and MVI with lifecycle-aware state | Suggested target; agree dependencies when needed |
-| Dependency injection | Koin | Suggested by skills; not installed or adopted yet |
-| Navigation | Type-safe JetBrains Compose Navigation with Kotlinx Serialization | Suggested by skills; not installed or adopted yet |
-| Networking and serialization | Ktor client and Kotlinx Serialization | Suggested by skills; not installed or adopted yet |
+| Async and presentation | Coroutines 1.11.0/Flow and minimal MVI with lifecycle-aware state | Current foundation; feature flows are not implemented |
+| Dependency injection | Koin 4.2.2 | Current; assembled in `:shared`, initialized once at native startup |
+| Navigation | Type-safe JetBrains Compose Navigation 2.10.0 | Current temporary two-screen shell; feature graphs are not implemented |
+| Serialization | Kotlinx Serialization 1.13.0 | Current for typed routes; transport generation remains undecided |
+| Networking | Ktor client | Suggested by skills; not installed or adopted yet |
 | API client | Backend code-first OpenAPI; generated mobile types/client | Contract is a backend target; generation tool and workflow are undecided |
 | Credentials and local data | Platform-protected credential storage; preferences/database only as requirements demand | Security requirement; concrete implementation, cache and offline policy undecided |
-| Monitoring | Redacted diagnostics; no monitoring provider chosen | No SDK installed |
-| Testing | `kotlin.test`; shared host, device and iOS simulator tasks | Current starter; additional test libraries are proposals |
+| Monitoring | Fixed-event local diagnostics with release no-op; no monitoring provider chosen | No SDK installed |
+| Testing | `kotlin.test`; shared host, device and iOS simulator tasks | Foundation host/simulator tests exist; additional test libraries are proposals |
 
 Do not introduce a library or platform target just because a skill names it. Ask before adding an unapproved dependency, tool, service, or module.
 
@@ -30,13 +31,17 @@ Do not introduce a library or platform target just because a skill names it. Ask
 
 ### Current layout
 
-`settings.gradle.kts` includes `:shared` and `:androidApp`. `shared/src/commonMain` contains the starter Compose app; `androidApp` hosts the Android activity, and `iosApp` hosts the shared `Shared` framework through Xcode. The greeting screen is scaffolding, not an Atlante design or a product convention.
+`settings.gradle.kts` includes `:shared`, `:androidApp`, `:core:{domain,data,presentation}` and `:feature:<name>:{domain,data,presentation}` for access, workspace, boards, cards, labels and transfers. Feature modules contain build configuration only. The included `build-logic` build provides KMP, Compose and Android application conventions.
+
+`shared/src/commonMain` assembles DI and the temporary navigation shell; `androidApp` hosts the Android activity, and `iosApp` hosts the static `Shared` framework through Xcode. The user-approved fixed-light English two-screen shell is a temporary non-Figma scaffolding exception, not an Atlante design, production theme/language policy or product convention.
+
+Core contains domain snapshots and partial text/field validation, platform NFC/dispatcher/logger adapters, and minimal MVI/`UiText` utilities. Domain snapshots are not transport DTOs; the API client and feature implementations remain out of scope.
 
 ### Direction
 
 - Organize work by capability with clean dependency direction: `presentation -> domain <- data`. Keep domain models and interfaces independent of platform and transport implementations; map API types to domain types in data.
 - Keep shared UI and business logic in common source sets. Put Android and iOS APIs behind a shared interface or `expect`/`actual`, with both platform implementations where needed.
-- Prefer feature isolation, shared core code only for genuinely shared concerns, and app-level assembly for navigation and dependencies. Exact feature/core module names and migration timing are undecided.
+- Prefer feature isolation, shared core code only for genuinely shared concerns, and app-level assembly for navigation and dependencies. Preserve the current feature/core module names; agree any further module migration separately.
 - For screens, use state and actions with a ViewModel; use one-time events only when a ViewModel result requires them. Keep screen rendering independent of data and platform implementations.
 - **Skill override — `kmp-module-structure`, `kmp-di-koin`, `kmp-navigation`:** the current app assembly is `:shared`, not `:composeApp`. A module name is not an AGP requirement. Do not rename or split it until a separate migration is agreed.
 - **Skill override — `kmp-module-structure`:** do not copy desktop or `iosX64` targets, toolchain versions, or embedded API-key examples into this Android/iOS project. Generated app configuration is not secret storage.
@@ -113,7 +118,7 @@ Figma pages and representative mobile frames below are verified references; cons
 
 ## Testing
 
-Current tests are starter examples, not feature coverage. Use the Gradle wrapper and add focused tests for behavior introduced or fixed.
+Current automated tests cover foundation models, results, text/field utilities, native NFC adapters, MVI and DI assembly, not product feature coverage. Use the Gradle wrapper and add focused tests for behavior introduced or fixed. Native builds and semantics inspection do not replace actual screen-reader or offline-launch acceptance.
 
 | Scope | Guidance |
 |---|---|
