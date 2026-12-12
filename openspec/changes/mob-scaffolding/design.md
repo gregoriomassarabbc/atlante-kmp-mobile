@@ -319,18 +319,33 @@ hosted builds and interactive smoke checks.
   Release APK used a disposable emulator-only test signature; permanent release
   signing configuration was not changed. Source inspection confirms an
   enum-only API and no external logging service or networking implementation.
-- Outstanding gates: actual screen-reader acceptance, iOS cold launch with
-  genuinely isolated connectivity, and green hosted Android/iOS workflow runs.
-  The user authorized a new branch, commit, push and PR for CI verification,
-  while keeping manual screen-reader/iOS offline checks pending. Pre-existing
-  OpenSpec config/schema edits remain unstaged. Local builds do not satisfy
-  task 7.5.
+- Hosted CI: the user authorized branch publication and
+  [PR #1](https://github.com/gregoriomassarabbc/atlante-kmp-mobile/pull/1).
+  [Run 49040196735](https://github.com/gregoriomassarabbc/atlante-kmp-mobile/actions/runs/49040196735)
+  passes both Android and iOS jobs at source revision `8c3c04d`. Android build,
+  lint and host tests pass; iOS compile/link/simulator tests and the unsigned
+  Swift-host build pass. The initial Android job failed because `sdkmanager`
+  was absent from `PATH`; invoking the installed command through `ANDROID_HOME`
+  fixes that failure without changing the approved matrix.
+- Outstanding gates: actual TalkBack/VoiceOver acceptance and iOS cold launch
+  with genuinely isolated connectivity remain pending by explicit user decision.
+  Tasks 6.4, 8.2 and 8.3 stay unchecked; builds and native semantics inspection
+  are not substitutes for these checks.
 - Cleanup: original text-size, rotation, Android connectivity and OS-appearance
   settings are restored. Android phone/iPhone hosts are restored to Debug builds.
   Temporary Android UI instrumentation is stopped and the disposable signing
   key is removed. The task-created tablet emulator and both iOS simulators are
   stopped at the manual acceptance pause; the pre-existing phone emulator and
   physical devices are preserved.
+- Final scope review: the published diff preserves `:shared`/`:androidApp`,
+  application identity, static `Shared`, ARM iOS targets, configured SDK floors,
+  JVM bytecode 11 and the existing Kotlin/AGP/Compose/wrapper versions. The three
+  core modules, eighteen feature-layer shells and dependency edges match D1.
+  Only approved architecture pins and required platform/lifecycle integration
+  were added; there is no desktop target, API/DTO implementation, persistence,
+  monitoring SDK or new test framework. README and repository instructions now
+  describe the implemented foundation without claiming product features.
+  Pre-existing OpenSpec config/schema edits remain unchanged and unstaged.
 
 ## Migration Plan
 
