@@ -8,6 +8,7 @@ The mobile app has no dedicated design-system module, leaving upcoming screens w
 
 - Add a `:core:designsystem` capability using the existing Compose Material 3 dependency, themed with the approved shared tokens.
 - Provide the verified primitives, explicit overlay variants, caller-supplied field validation states, and native window-size-class helpers.
+- Adopt course-aligned progress-dialog dismissal guards, loading-button action suppression, toast timing and replacement, growing text fields and controls, reduced-motion skeletons, and required icon-only accessible names and keyboard/pointer focus behavior.
 - Default buttons to Figma Touch visuals while preserving Android and iOS interaction-target sizes.
 - Add a non-product component gallery for development and previews while retaining the temporary navigation shell.
 - Pin the neutral token repository's JSON snapshot, commit generated Kotlin outputs, and add generated-output freshness checks to CI.
@@ -17,7 +18,7 @@ The mobile app has no dedicated design-system module, leaving upcoming screens w
 ## Capabilities
 
 ### New Capabilities
-- `design-system`: Mobile token consumption, theme and typography foundations, reusable component states and variants, window-size helpers, and a development component gallery for Android and iOS.
+- `design-system`: Mobile token consumption, theme and typography foundations, reusable component states and variants with explicit interaction and accessibility contracts, window-size helpers, and a development component gallery for Android and iOS.
 
 ### Modified Capabilities
 - None.

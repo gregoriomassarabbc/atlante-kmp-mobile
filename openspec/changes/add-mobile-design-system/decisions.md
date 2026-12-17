@@ -1,10 +1,11 @@
 # Decisions: add-mobile-design-system
 
 Confirmed with the user on 2026-12-14.
+Course-aligned mobile interaction and accessibility revisions confirmed on 2026-12-17.
 
 ## Summary
 
-Add a Figma-backed Compose Multiplatform design-system foundation in a dedicated `:core:designsystem` module, using the existing Material 3 dependency and a development-only component gallery. Consume pinned, generated tokens from a separate neutral source. Keep feature flows and shared domain behavior out of this change.
+Add a Figma-backed Compose Multiplatform design-system foundation in a dedicated `:core:designsystem` module, using the existing Material 3 dependency and a development-only component gallery. Consume pinned, generated tokens from a separate neutral source. Adopt course-aligned interaction and accessibility contracts while keeping feature flows and shared domain behavior out of this change.
 
 ## Decisions
 
@@ -38,7 +39,7 @@ Add a Figma-backed Compose Multiplatform design-system foundation in a dedicated
 
 ### D5 — Shared primitive scope and caller responsibilities
 - **Question**: Which reusable components and state responsibilities belong in this foundation?
-- **Decision**: Include verified foundations and primitives only: theme and typography, buttons, single-line and multiline fields, semantic chips, banners, icons, explicit sheet/dialog variants, toast, skeleton, checkbox, and navigation-item primitive. Fields display caller-provided validation/error state; callers provide localized text through existing localization mechanisms. Do not invent motion or automatic overlay breakpoints.
+- **Decision**: Include verified foundations and primitives only: theme and typography, buttons, single-line and multiline fields, semantic chips, banners, icons, explicit sheet/dialog variants, toast, skeleton, checkbox, and navigation-item primitive. Fields display caller-provided validation/error state; callers provide localized text through existing localization mechanisms. Use the course-aligned interaction and motion rules in D8; do not invent additional motion or automatic overlay breakpoints.
 - **Alternatives**: Include feature composites and feature-specific copy; let fields implement domain validation; infer overlay layouts from new thresholds.
 - **Why**: Keep the foundation reusable and avoid duplicating domain and feature behavior.
 - **Depends on**: D1, D2, D3
@@ -52,10 +53,23 @@ Add a Figma-backed Compose Multiplatform design-system foundation in a dedicated
 
 ### D7 — Accessibility and compatibility
 - **Question**: What acceptance and compatibility guarantees apply to this change?
-- **Decision**: Preserve native semantics, accessible names, and designed focus states. Defer manual accessibility acceptance and do not claim a WCAG conformance audit. Keep this additive: do not change APIs, domain behavior, authentication, persistence, offline behavior, or feature flows.
+- **Decision**: Preserve native semantics and designed focus states. Require every icon-only interactive component to accept a non-null accessible description supplied by its caller from localized string resources and expose it to TalkBack and VoiceOver. Show Figma Highlighted states for pointer hover or keyboard focus, not touch input alone. Controls grow for scaled text, with Figma heights acting as minima; single-line labels truncate with an ellipsis. Defer manual accessibility acceptance and do not claim a WCAG conformance audit. Keep this additive: do not change APIs, domain behavior, authentication, persistence, offline behavior, or feature flows.
 - **Alternatives**: Claim formal accessibility acceptance in this change; modify shared product behavior alongside the primitives.
 - **Why**: Keep the scope to the design-system foundation while retaining accessibility affordances in the components.
 - **Depends on**: D5
+
+### D8 — Course-aligned component behavior
+- **Question**: Which course interaction contracts should the mobile foundation adopt?
+- **Decision**:
+  - Keep overlay layout and tone explicit. A Progress dialog ignores system Back, Escape, and scrim taps until the caller ends progress; ordinary dialogs retain platform dismissal behavior.
+  - A loading button shows a spinner and does not invoke its action while loading.
+  - Show one toast at a time; a new toast replaces the current one and starts its own timeout. Every toast has a close control. Success toasts close after 4 seconds (±0.5s), extended on Android when the platform accessibility timeout recommends longer; iOS uses 4 seconds (±0.5s). Error toasts persist until closed or replaced.
+  - Title and general multiline text fields grow with their content without a maximum or inner scrollbar. Description fields also grow; their containing body scrolls when the available space is exceeded. Growth applies to initial values, edits, and changes in available width or text scale without changing caller-owned text or validation.
+  - Skeletons shimmer between approved skeleton and highlight colors every 1.2 seconds (±0.1s). Android Remove animations or iOS Reduce Motion disables shimmer and shows the static skeleton color.
+  - Preserve the separate token source, existing button defaults, Android 48dp/iOS 44pt interaction targets, platform window-size classes, and deferred domain-label palette mappings.
+- **Alternatives**: Retain generic visual-state requirements without explicit interaction contracts.
+- **Why**: Align the selected mobile design-system behaviors with the course while preserving the chosen Atlante architecture and sizing.
+- **Depends on**: D4, D5, D7
 
 ## Facts
 
@@ -67,6 +81,7 @@ Add a Figma-backed Compose Multiplatform design-system foundation in a dedicated
 - The inspected Figma shared-label picker exposes Accent, Success, and Warning only, while the shared `domain-label` specification defines 20 identifiers — source: Figma node `2326:4`; `atlante-shared-specs` spec `domain-label`.
 - The shared text-validation rules already exist and must not be reimplemented by mobile fields — source: `atlante-shared-specs` spec `text-length`.
 - No existing mobile OpenSpec design-system capability was present when this change was started — source: `openspec list --json` and `openspec/specs/` inspection.
+- Course reference for progress dismissal, toast timing, text growth, reduced motion, and accessibility: `https://github.com/philipplackner/cardigan-mobile/blob/09-design-system/openspec/specs/design-system/spec.md`. Loading-button action suppression additionally aligns with the course web contract: `https://github.com/philipplackner/cardigan-frontend/blob/09-design-system/openspec/specs/web-design-system/spec.md`.
 
 ## Out of scope
 
