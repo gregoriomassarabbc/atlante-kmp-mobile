@@ -22,9 +22,13 @@ jobs:
       - name: Verify Android SDK
         run: |
           "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'platforms;android-37.1' 'build-tools;37.0.0'
+      - name: Verify token generator
+        run: ./gradlew -p build-logic test validatePlugins
       - name: Build, lint and host tests
         run: |
           ./gradlew :androidApp:assembleDebug :androidApp:lintDebug \
+            :core:designsystem:checkDesignTokens :core:designsystem:assemble \
+            :core:designsystem:testAndroidHostTest \
             :core:domain:testAndroidHostTest :core:data:testAndroidHostTest \
             :core:presentation:testAndroidHostTest :shared:testAndroidHostTest
 
@@ -51,10 +55,12 @@ jobs:
       - name: Compile, link and simulator tests
         run: |
           ./gradlew :shared:compileKotlinIosArm64 :shared:compileKotlinIosSimulatorArm64 \
+            :core:designsystem:compileKotlinIosArm64 \
             :shared:linkDebugFrameworkIosSimulatorArm64 :shared:checkXcodeProjectConfiguration \
             :core:domain:iosSimulatorArm64Test --device "$SIMULATOR_ID" \
             :core:data:iosSimulatorArm64Test --device "$SIMULATOR_ID" \
             :core:presentation:iosSimulatorArm64Test --device "$SIMULATOR_ID" \
+            :core:designsystem:iosSimulatorArm64Test --device "$SIMULATOR_ID" \
             :shared:iosSimulatorArm64Test --device "$SIMULATOR_ID"
       - name: Build unsigned Swift host
         run: |

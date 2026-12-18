@@ -32,7 +32,7 @@ Add a Figma-backed Compose Multiplatform design-system foundation in a dedicated
 
 ### D4 — Mobile sizes, adaptation, and gallery
 - **Question**: How should button sizes, adaptive layout, and component previews work?
-- **Decision**: Default buttons to the Figma Touch visual size of 44 design units while preserving 48dp Android and 44pt iOS interaction targets. Use platform window-size classes without new Atlante-specific width cutoffs. Add a non-product component gallery for development and previews while retaining the temporary navigation shell.
+- **Decision**: Default buttons to the Figma Touch visual size of 44 design units while preserving 48dp Android and 44pt iOS interaction targets. Use shared classes from `org.jetbrains.compose.material3:material3-window-size-class:1.13.0` without new Atlante-specific width cutoffs. Add a non-product component gallery for development and previews while retaining the temporary navigation shell.
 - **Alternatives**: Default to Compact; create new app-specific width thresholds; omit the gallery or replace the temporary shell.
 - **Why**: Keep visual sizing aligned with Figma, preserve platform interaction targets, and provide a preview surface without adding feature screens.
 - **Depends on**: D3
@@ -53,7 +53,7 @@ Add a Figma-backed Compose Multiplatform design-system foundation in a dedicated
 
 ### D7 — Accessibility and compatibility
 - **Question**: What acceptance and compatibility guarantees apply to this change?
-- **Decision**: Preserve native semantics and designed focus states. Require every icon-only interactive component to accept a non-null accessible description supplied by its caller from localized string resources and expose it to TalkBack and VoiceOver. Show Figma Highlighted states for pointer hover or keyboard focus, not touch input alone. Controls grow for scaled text, with Figma heights acting as minima; single-line labels truncate with an ellipsis. Defer manual accessibility acceptance and do not claim a WCAG conformance audit. Keep this additive: do not change APIs, domain behavior, authentication, persistence, offline behavior, or feature flows.
+- **Decision**: Preserve native semantics and designed focus states. Require every icon-only interactive component to accept a non-null accessible description supplied by its caller from localized string resources and expose it to TalkBack and VoiceOver. Keep the exact Figma checkbox-mark path but use existing `color/text/on-accent` paint in both themes. Keep the toast Close icon geometry and use existing `color/bg/canvas` paint in both themes, matching toast text. These are approved Mobile-specific paint mappings and introduce no tokens. Show Figma Highlighted states for pointer hover or keyboard focus, not touch input alone. Controls grow for scaled text, with Figma heights acting as minima; single-line labels truncate with an ellipsis. Defer manual accessibility acceptance and do not claim a WCAG conformance audit. Keep this additive: do not change APIs, domain behavior, authentication, persistence, offline behavior, or feature flows.
 - **Alternatives**: Claim formal accessibility acceptance in this change; modify shared product behavior alongside the primitives.
 - **Why**: Keep the scope to the design-system foundation while retaining accessibility affordances in the components.
 - **Depends on**: D5
@@ -61,15 +61,29 @@ Add a Figma-backed Compose Multiplatform design-system foundation in a dedicated
 ### D8 — Course-aligned component behavior
 - **Question**: Which course interaction contracts should the mobile foundation adopt?
 - **Decision**:
-  - Keep overlay layout and tone explicit. A Progress dialog ignores system Back, Escape, and scrim taps until the caller ends progress; ordinary dialogs retain platform dismissal behavior.
+  - Keep overlay layout and tone explicit. Use a black scrim at 32% opacity in both themes (D9). A Progress dialog ignores system Back, Escape, and scrim taps until the caller ends progress; ordinary dialogs retain platform dismissal behavior.
   - A loading button shows a spinner and does not invoke its action while loading.
-  - Show one toast at a time; a new toast replaces the current one and starts its own timeout. Every toast has a close control. Success toasts close after 4 seconds (±0.5s), extended on Android when the platform accessibility timeout recommends longer; iOS uses 4 seconds (±0.5s). Error toasts persist until closed or replaced.
+  - Show one toast at a time; a new toast replaces the current one and starts its own timeout. Place an 18-unit Close glyph at the trailing edge inside a minimum 48dp Android / 44pt iOS interaction target, preserving 12-unit outer padding and an 8-unit content gap; the toast may grow beyond its 44-unit Figma frame to accommodate that target. Every toast has a close control. Success toasts close after 4 seconds (±0.5s), extended on Android when the platform accessibility timeout recommends longer; iOS uses 4 seconds (±0.5s). Error toasts persist until closed or replaced.
   - Title and general multiline text fields grow with their content without a maximum or inner scrollbar. Description fields also grow; their containing body scrolls when the available space is exceeded. Growth applies to initial values, edits, and changes in available width or text scale without changing caller-owned text or validation.
-  - Skeletons shimmer between approved skeleton and highlight colors every 1.2 seconds (±0.1s). Android Remove animations or iOS Reduce Motion disables shimmer and shows the static skeleton color.
+  - Skeletons use `color/bg/subtle` as the static base and shimmer toward the existing `color/bg/surface` token every 1.2 seconds (±0.1s). Android Remove animations or iOS Reduce Motion disables shimmer and shows static `color/bg/subtle`.
   - Preserve the separate token source, existing button defaults, Android 48dp/iOS 44pt interaction targets, platform window-size classes, and deferred domain-label palette mappings.
 - **Alternatives**: Retain generic visual-state requirements without explicit interaction contracts.
 - **Why**: Align the selected mobile design-system behaviors with the course while preserving the chosen Atlante architecture and sizing.
 - **Depends on**: D4, D5, D7
+
+### D9 — Mobile overlay scrim
+- **Question**: What scrim should mobile sheets and dialogs use?
+- **Decision**: Use a black scrim at 32% opacity in both light and dark themes. This is a Mobile-specific decision, not a Figma-derived value or a shared design token.
+- **Alternatives**: Infer scrim paint or opacity from Figma, or add a shared token.
+- **Why**: Figma does not specify a verified overlay scrim; this provides a clear, consistent Mobile behavior without expanding the shared token contract.
+- **Depends on**: D1, D5
+
+### D10 — Mobile side-sheet placement
+- **Question**: How should the Side sheet be placed within the app window?
+- **Decision**: Anchor the Side sheet to the leading (start) edge and fill the available safe-area height.
+- **Alternatives**: Anchor it to the trailing edge or let each caller choose; use a fixed 640-unit height aligned to the top or center.
+- **Why**: The user selected leading-edge placement and safe-area filling; the available Figma component export specifies a 450-by-640 size but not app-window anchoring.
+- **Depends on**: D5
 
 ## Facts
 

@@ -102,17 +102,6 @@ Mobile design-system chips SHALL expose only the verified Accent, Success, and W
 - **WHEN** a domain-label color identifier has no approved Figma mapping
 - **THEN** the design system SHALL NOT silently substitute one of the three semantic tones
 
-### Requirement: Mobile feedback and utility states
-Mobile banners, toast, skeleton, checkbox, and navigation-item primitives SHALL expose the verified Figma visual states without introducing feature-specific data or copy.
-
-#### Scenario: Checkbox selection
-- **WHEN** a caller supplies checked or unchecked state
-- **THEN** the checkbox SHALL present the matching state
-
-#### Scenario: Feedback banner
-- **WHEN** a caller selects error, warning, or success feedback
-- **THEN** the banner SHALL present the corresponding semantic variant
-
 ### Requirement: Mobile toast presentation and replacement
 Only one mobile toast SHALL be visible at a time. Every toast SHALL provide a close control. A new toast SHALL replace the current one and start its own timeout. Error toasts SHALL remain until closed or replaced.
 
@@ -123,6 +112,17 @@ Only one mobile toast SHALL be visible at a time. Every toast SHALL provide a cl
 #### Scenario: Close an error toast
 - **WHEN** the user activates the error toast's close control
 - **THEN** the toast SHALL disappear
+
+### Requirement: Mobile toast close controls meet native targets
+Toast close controls SHALL retain the Figma icon geometry and use `color/bg/canvas` paint in both themes. The 18-unit glyph SHALL sit at the trailing edge inside a minimum 48dp Android / 44pt iOS interaction target. Toasts SHALL preserve 12-unit outer padding and an 8-unit content gap and MAY exceed the 44-unit Figma frame to accommodate the target.
+
+#### Scenario: Toast Close icon uses theme-aware contrast
+- **WHEN** a toast appears in either theme
+- **THEN** its Close icon SHALL use `color/bg/canvas` paint and retain its Figma geometry
+
+#### Scenario: Toast Close target fits platform minimum
+- **WHEN** a toast appears on Android or iOS
+- **THEN** its trailing 18-unit Close glyph SHALL have a minimum 48dp Android or 44pt iOS interaction target, retaining 12-unit outer padding and 8-unit content gap, with the toast height allowed to exceed 44 units
 
 #### Scenario: Replacement toast
 - **WHEN** a success toast is triggered while an error toast is showing
@@ -144,26 +144,15 @@ Success toasts SHALL close automatically after 4 seconds (±0.5s). On Android, a
 - **THEN** it SHALL close after 4 seconds (±0.5s) unless closed or replaced earlier
 
 ### Requirement: Mobile skeleton motion respects accessibility
-Skeleton placeholders SHALL shimmer between the approved skeleton and skeleton-highlight colors in a loop of 1.2 seconds (±0.1s). When Android Remove animations or iOS Reduce Motion is enabled, they SHALL show the static skeleton color without shimmer.
+Skeleton placeholders SHALL use `color/bg/subtle` as their static base and shimmer toward the existing `color/bg/surface` token in a loop of 1.2 seconds (±0.1s). When Android Remove animations or iOS Reduce Motion is enabled, they SHALL show static `color/bg/subtle` without shimmer.
 
 #### Scenario: Default skeleton motion
 - **WHEN** a skeleton is visible and the platform does not request reduced motion
-- **THEN** it SHALL shimmer using the approved colors with a 1.2-second (±0.1s) cycle
+- **THEN** it SHALL shimmer from `color/bg/subtle` toward `color/bg/surface` with a 1.2-second (±0.1s) cycle
 
 #### Scenario: Reduced motion on either platform
 - **WHEN** Android Remove animations or iOS Reduce Motion is enabled while skeletons are visible
-- **THEN** skeletons SHALL show the static skeleton color without motion
-
-### Requirement: Mobile overlays use explicit variants
-Mobile sheets and dialogs SHALL use an explicit supported layout and tone variant and SHALL NOT infer a layout from new Atlante-specific width thresholds.
-
-#### Scenario: Explicit sheet layout
-- **WHEN** a consumer requests a side or bottom sheet
-- **THEN** the sheet SHALL use the requested layout
-
-#### Scenario: Explicit dialog tone and layout
-- **WHEN** a consumer requests a centered or bottom neutral or warning dialog
-- **THEN** the dialog SHALL use the requested tone and layout
+- **THEN** skeletons SHALL show static `color/bg/subtle` without motion
 
 ### Requirement: Mobile progress dialogs cannot be dismissed by input
 While a Progress dialog is shown, system Back gestures or buttons, Escape, and scrim taps SHALL NOT dismiss it or activate content behind it. The caller SHALL end progress to dismiss it. Ordinary dialogs SHALL retain platform dismissal behavior.
@@ -218,6 +207,42 @@ Components with a Figma Highlighted state SHALL show it during pointer hover or 
 - **THEN** touch alone SHALL NOT enable its Highlighted appearance
 
 ## MODIFIED Requirements
+
+### Requirement: Mobile feedback and utility states
+Mobile banners, toast, skeleton, checkbox, and navigation-item primitives SHALL expose the verified Figma visual states without introducing feature-specific data or copy.
+
+The checked checkbox SHALL retain the exact Figma mark path and use `color/text/on-accent` paint in both themes.
+
+#### Scenario: Checkbox selection
+- **WHEN** a caller supplies checked or unchecked state
+- **THEN** the checkbox SHALL present the matching state
+
+#### Scenario: Checked mark uses theme-aware contrast
+- **WHEN** a checkbox is checked in either theme
+- **THEN** its exact Figma mark path SHALL use `color/text/on-accent` paint
+
+#### Scenario: Feedback banner
+- **WHEN** a caller selects error, warning, or success feedback
+- **THEN** the banner SHALL present the corresponding semantic variant
+
+### Requirement: Mobile overlays use explicit variants
+Mobile sheets and dialogs SHALL use an explicit supported layout and tone variant, SHALL use a black scrim at 32% opacity in both themes, and SHALL NOT infer a layout from new Atlante-specific width thresholds. Side sheets SHALL be anchored to the leading (start) edge and fill the available safe-area height.
+
+#### Scenario: Explicit sheet layout
+- **WHEN** a consumer requests a side or bottom sheet
+- **THEN** the sheet SHALL use the requested layout
+
+#### Scenario: Side sheet placement
+- **WHEN** a consumer requests the Side sheet layout
+- **THEN** the sheet SHALL be anchored to the leading (start) edge and fill the available safe-area height
+
+#### Scenario: Explicit dialog tone and layout
+- **WHEN** a consumer requests a centered or bottom neutral or warning dialog
+- **THEN** the dialog SHALL use the requested tone and layout
+
+#### Scenario: Overlay scrim in either theme
+- **WHEN** a sheet or dialog is shown in light or dark theme
+- **THEN** it SHALL use a black scrim at 32% opacity
 
 ### Requirement: Mobile components preserve native accessibility semantics
 Mobile interactive components SHALL preserve native semantics, caller-provided accessible names, and designed focus states. Icon-only interactive components SHALL require a non-null accessible description supplied by the caller from localized string resources and expose it to TalkBack and VoiceOver.

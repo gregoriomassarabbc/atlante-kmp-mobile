@@ -18,7 +18,11 @@ internal data object ScaffoldingRoute
 internal data object NavigationCheckRoute
 
 @Composable
-fun App() {
+fun App(showDesignSystemGallery: Boolean = false) {
+    if (showDesignSystemGallery) {
+        DesignSystemGalleryRoot()
+        return
+    }
     TemporaryShellTheme {
         val navController = rememberNavController()
         val logger = koinInject<AppLogger>()

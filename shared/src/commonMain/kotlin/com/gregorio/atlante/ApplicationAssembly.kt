@@ -27,6 +27,9 @@ internal fun applicationModule(
     single<AppLogger> { if (isDevelopmentBuild) developmentLogger() else NoOpAppLogger }
     viewModelOf(::ScaffoldingViewModel)
     viewModelOf(::NavigationCheckViewModel)
+    if (isDevelopmentBuild) {
+        viewModelOf(::DesignSystemGalleryViewModel)
+    }
 }
 
 fun initializeApplication(isDevelopmentBuild: Boolean) {

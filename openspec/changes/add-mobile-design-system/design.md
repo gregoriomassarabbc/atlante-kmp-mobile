@@ -2,7 +2,7 @@
 
 ## Context
 
-See `proposal.md` for motivation and `specs/design-system/spec.md` for the mobile behavior contract. The app is Compose Multiplatform for Android and iOS, already includes Compose Material 3 and Kotlin serialization JSON, and has no `:core:designsystem` module. The neutral token repository is `/Users/MassaG03/smp/agentic-bootcamp/atlante-design-tokens` and has an OpenSpec proposal for a versioned primitive/semantic JSON schema with explicit modes and aliases. The client generator must align with that contract before implementation consumes the snapshot.
+See `proposal.md` for motivation and `specs/design-system/spec.md` for the mobile behavior contract. The app is Compose Multiplatform for Android and iOS, already includes Compose Material 3 and Kotlin serialization JSON, and has no `:core:designsystem` module. The separate `atlante-design-tokens` repository now provides the approved version 1.0.0 contract at commit `b9e3c17d7a0716b6f606fc3978eb4b6736a3ff48` (`schema/design-tokens.schema.json`) and the canonical `tokens.json`. The mobile snapshot and generator must pin and validate against that exact revision before integration.
 
 ## Goals / Non-Goals
 
@@ -25,11 +25,11 @@ Create `:core:designsystem` as a Compose Multiplatform library and expose a smal
 
 ### Generate Kotlin adapters from a pinned token snapshot
 
-Keep the reviewed JSON snapshot in the mobile repository and generate committed Kotlin token values from it as a build task using the existing Kotlin/Gradle toolchain and JSON support. Provide a verification task that fails when generated sources differ from the snapshot, and run it in mobile CI. Resolve the exact schema and source repository with the neutral-token proposal; the app must not download tokens or access Figma at runtime.
+Keep the reviewed JSON snapshot from `atlante-design-tokens` commit `b9e3c17d7a0716b6f606fc3978eb4b6736a3ff48` in the mobile repository and generate committed Kotlin token values from it as a build task using the existing Kotlin/Gradle toolchain and JSON support. Validate the snapshot against schema version 1.0.0. Provide a verification task that fails when generated sources differ from the snapshot, and run it in mobile CI. The app must not download tokens or access Figma at runtime.
 
 ### Keep app-specific wiring outside reusable components
 
-Have the app shell supply the operating-system theme preference and platform window-size class to the design-system boundary. Adaptive helpers select only from those platform classes, with no new Atlante-specific width thresholds. Keep the 44-unit Touch visual size separate from Android's 48dp and iOS's 44pt minimum interaction targets.
+Use `org.jetbrains.compose.material3:material3-window-size-class:1.13.0` from `commonMain`, declared through the version catalog, for shared window-size classes. Have the app shell supply platform window metrics to the design-system boundary; adaptive helpers select from the shared classes without new Atlante-specific width thresholds. Keep the 44-unit Touch visual size separate from Android's 48dp and iOS's 44pt minimum interaction targets.
 
 ### Provide a non-product gallery
 
@@ -41,13 +41,15 @@ Fields display value, focus, validation/error state, and localized copy supplied
 
 ### Apply course-aligned interaction and accessibility contracts
 
-Keep overlay layout selection explicit and prevent Progress dialog dismissal through Back, Escape, or scrim taps; consume those dismissal inputs without activating underlying content. The caller ends progress, while ordinary dialogs retain their platform dismissal behavior. A loading button replaces its non-loading presentation with a spinner and suppresses its action across touch, pointer, keyboard, and accessibility activation.
+Keep overlay layout selection explicit, anchor the Side layout to the leading (start) edge and fill the available safe-area height, and use a black scrim at 32% opacity in both themes, as a Mobile-specific choice rather than a Figma-derived value or shared token. Prevent Progress dialog dismissal through Back, Escape, or scrim taps; consume those dismissal inputs without activating underlying content. The caller ends progress, while ordinary dialogs retain their platform dismissal behavior. A loading button replaces its non-loading presentation with a spinner and suppresses its action across touch, pointer, keyboard, and accessibility activation.
 
 Let platform adapters supply reduced-motion preference and Android's recommended accessibility timeout without introducing new layout thresholds. Own a single current toast and its timer in the reusable presentation layer: replacement cancels the previous timeout, every toast has a close control, success uses 4 seconds (±0.5s) or Android's longer recommended timeout, and error has no automatic expiry. iOS success expiry remains 4 seconds (±0.5s).
 
 Measure title and general multiline fields to show their complete content; description fields grow while their containing body owns scrolling. Recalculate for initial content, edits, width changes, and text-scale changes. Treat Figma control heights as minima, grow controls around scaled text, and ellipsize single-line labels. Require caller-provided localized descriptions for icon-only interactive components. Preserve native semantics and expose Figma Highlighted states for pointer hover or keyboard focus, never touch alone.
 
-Use the approved skeleton colors with a 1.2-second (±0.1s) shimmer cycle; switch to a static skeleton when Android Remove animations or iOS Reduce Motion is enabled. Do not infer additional animation behavior from this rule.
+For the checkbox, keep the exact Figma checkmark path and use existing `color/text/on-accent` paint in both themes. For the toast Close icon, retain its Figma geometry and use existing `color/bg/canvas` paint in both themes to match toast text. Place its 18-unit glyph at the trailing edge inside a minimum 48dp Android / 44pt iOS interaction target; preserve 12-unit outer padding and an 8-unit content gap, allowing the toast to exceed its 44-unit Figma height when necessary. These Mobile-specific mappings reuse existing tokens and do not change icon geometry.
+
+Use existing `color/bg/subtle` as the skeleton base and shimmer toward `color/bg/surface` with a 1.2-second (±0.1s) cycle. When Android Remove animations or iOS Reduce Motion is enabled, show static `color/bg/subtle`. No new token snapshot is needed for this mapping; do not infer additional animation behavior from this rule.
 
 ### Verify behavior independently of product flows
 
@@ -59,7 +61,7 @@ Use the approved typography roles with platform text scaling. Do not bundle Inte
 
 ## Risks / Trade-offs
 
-- [The token-repository schema proposal may change during review] → Align the client snapshot and generator with the approved schema before implementation; keep the build independent of runtime services.
+- [A client snapshot may drift from the canonical token contract] → Pin the exact version 1.0.0 source revision, validate snapshots against its schema, and check generated-output freshness in CI.
 - [Material 3 defaults can diverge from Figma] → Override theme values and component dimensions from approved tokens, then inspect the gallery on Android and iOS.
 - [Touch visuals can be smaller than platform interaction targets] → Keep visual dimensions and minimum interaction targets as separate constraints in component implementations.
 - [Window-size APIs may differ by platform or host] → Normalize platform window-size classes at the app boundary and keep reusable helpers independent of raw width thresholds.
@@ -74,7 +76,6 @@ No persisted data or API migration is required. Add the module and wire it into 
 
 ## Open Questions
 
-- Is the token-repository JSON schema proposal approved as written? Confirm before implementing the snapshot and generator integration.
 - What are the approved Figma mappings for all 20 label colors? Resolve before domain-colored chips are implemented.
 - Is Inter's source and redistribution license approved? Resolve before adding font assets.
 - What complete metrics will Figma define for the display typography role? Resolve before exposing that semantic role.

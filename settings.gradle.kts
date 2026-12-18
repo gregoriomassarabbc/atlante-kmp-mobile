@@ -30,7 +30,7 @@ dependencyResolutionManagement {
 
 include(":androidApp")
 include(":shared")
-include(":core:domain", ":core:data", ":core:presentation")
+include(":core:domain", ":core:data", ":core:presentation", ":core:designsystem")
 listOf("access", "workspace", "boards", "cards", "labels", "transfers").forEach { feature ->
     listOf("domain", "data", "presentation").forEach { layer ->
         include(":feature:$feature:$layer")

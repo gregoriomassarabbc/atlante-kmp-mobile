@@ -9,9 +9,12 @@ import androidx.activity.enableEdgeToEdge
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
+        val showGallery = BuildConfig.DEBUG && intent.getBooleanExtra("designSystemGallery", false)
         enableEdgeToEdge(
-            statusBarStyle = SystemBarStyle.light(Color.TRANSPARENT, Color.TRANSPARENT),
-            navigationBarStyle = SystemBarStyle.light(Color.TRANSPARENT, Color.TRANSPARENT)
+            statusBarStyle = if (showGallery) SystemBarStyle.auto(Color.TRANSPARENT, Color.TRANSPARENT)
+                else SystemBarStyle.light(Color.TRANSPARENT, Color.TRANSPARENT),
+            navigationBarStyle = if (showGallery) SystemBarStyle.auto(Color.TRANSPARENT, Color.TRANSPARENT)
+                else SystemBarStyle.light(Color.TRANSPARENT, Color.TRANSPARENT)
         )
         val host = application as AtlanteApplication
         // Restore configuration changes, but not navigation from a previous process.
@@ -20,7 +23,7 @@ class MainActivity : ComponentActivity() {
         recordHostViewCreated()
 
         setContent {
-            App()
+            App(showDesignSystemGallery = showGallery)
         }
     }
 }

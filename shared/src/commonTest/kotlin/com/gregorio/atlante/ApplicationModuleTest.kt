@@ -16,6 +16,8 @@ import kotlin.coroutines.EmptyCoroutineContext
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
+import kotlin.test.assertNotNull
+import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 class ApplicationModuleTest {
@@ -50,6 +52,7 @@ class ApplicationModuleTest {
         try {
             application.koin.get<AppLogger>().log(AppEvent.NAVIGATION_OPENED)
             assertEquals(listOf(AppEvent.NAVIGATION_OPENED), events)
+            assertNotNull(application.koin.getOrNull<DesignSystemGalleryViewModel>())
         } finally {
             application.close()
         }
@@ -64,6 +67,7 @@ class ApplicationModuleTest {
         }
         try {
             application.koin.get<AppLogger>().log(AppEvent.NAVIGATION_OPENED)
+            assertNull(application.koin.getOrNull<DesignSystemGalleryViewModel>())
         } finally {
             application.close()
         }

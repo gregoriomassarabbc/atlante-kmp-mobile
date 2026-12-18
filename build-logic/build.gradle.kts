@@ -7,6 +7,8 @@ dependencies {
     implementation(libs.kotlin.gradlePlugin)
     implementation(libs.compose.gradlePlugin)
     implementation(libs.compose.compiler.gradlePlugin)
+    implementation(libs.kotlinx.serialization.json)
+    testImplementation(libs.kotlin.test)
 }
 
 gradlePlugin {
