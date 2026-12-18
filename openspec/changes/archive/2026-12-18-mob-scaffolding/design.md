@@ -331,6 +331,24 @@ hosted builds and interactive smoke checks.
   with genuinely isolated connectivity remain pending by explicit user decision.
   Tasks 6.4, 8.2 and 8.3 stay unchecked; builds and native semantics inspection
   are not substitutes for these checks.
+- Subsequent Android check on the current design-system-integrated tree:
+  `:androidApp:assembleDebug` passed. On isolated Android 15 phone and Android
+  16 tablet emulators with Wi-Fi and mobile data disabled and no active default
+  network, UI automation verified forward navigation, visible Back, system Back
+  and termination/relaunch to the root. At font scale 2.0, hierarchy bounds for
+  both actions exceeded 48 x 48 dp on each emulator. This is not a visual
+  clipping or spoken TalkBack check. The emulators were stopped afterwards;
+  the connected physical device was not used. The outstanding gates above
+  remain pending.
+- Subsequent user-assisted TalkBack check: on a Pixel 7a running Android 17,
+  the user reported that both shell screens announced the heading followed by
+  the correctly labeled button in order. The user also reported passing visual
+  checks at maximum font size on both screens in portrait and landscape. A
+  subsequent attempt to measure the phone's buttons at maximum size could not
+  confirm the setting or app focus, so no phone measurement was recorded. The
+  phone's TalkBack service and font scale were restored after the checks, and
+  the task-installed app was removed. Android tablet TalkBack, iOS VoiceOver and
+  genuinely offline iOS cold launches remain pending.
 - Cleanup: original text-size, rotation, Android connectivity and OS-appearance
   settings are restored. Android phone/iPhone hosts are restored to Debug builds.
   Temporary Android UI instrumentation is stopped and the disposable signing
